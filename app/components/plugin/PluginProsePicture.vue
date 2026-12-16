@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, useSlots } from 'vue'
 import { extractDualModeSources } from '~/utils/colorModePicture'
+import { resolvePluginAssetUrl } from '~/utils/pluginAssetUrl'
 
 // Overrides the `picture` prose component when rendering plugin READMEs. GitHub
 // banners switch via `<source media="(prefers-color-scheme: …)">`, which follows
@@ -12,8 +13,18 @@ import { extractDualModeSources } from '~/utils/colorModePicture'
 // Keeps a `<picture>` root so the existing wrapper styling in
 // app/pages/plugins/[slug].vue (`first:[&_picture]:…`) still applies. When the
 // picture is not a dual-mode banner, the original slot renders unchanged.
+const route = useRoute()
+const { data: plugin } = useNuxtData(`plugin-${route.params?.slug}`)
 const slots = useSlots()
-const dual = computed(() => extractDualModeSources(slots.default?.() ?? []))
+const dual = computed(() => {
+  const sources = extractDualModeSources(slots.default?.() ?? [])
+  if (!sources) return null
+  return {
+    ...sources,
+    light: resolvePluginAssetUrl(sources.light, plugin.value),
+    dark: resolvePluginAssetUrl(sources.dark, plugin.value),
+  }
+})
 </script>
 
 <template>

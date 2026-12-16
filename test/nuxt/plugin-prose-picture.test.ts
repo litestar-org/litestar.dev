@@ -34,6 +34,19 @@ describe('PluginProsePicture', () => {
     expect(dark.attributes('alt')).toBe('AA Logo')
   })
 
+  it('resolves relative banner sources against the plugin repo', async () => {
+    // sqlspec's README ships repo-relative <source srcset> paths.
+    useNuxtData('plugin-sqlspec').data.value = { repo: 'litestar-org/sqlspec' }
+    const wrapper = await mountSuspended(PluginProsePicture, {
+      route: '/plugins/sqlspec',
+      slots: { default: bannerSlot },
+    })
+
+    const srcs = wrapper.findAll('img').map((i) => i.attributes('src'))
+    const raw = 'https://raw.githubusercontent.com/litestar-org/sqlspec/HEAD'
+    expect(srcs).toEqual([`${raw}/light.svg`, `${raw}/dark.svg`])
+  })
+
   it('falls back to the original slot when not a dual-mode picture', async () => {
     const wrapper = await mountSuspended(PluginProsePicture, {
       slots: {

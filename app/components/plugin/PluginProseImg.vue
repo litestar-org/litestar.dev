@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { hasProtocol, joinURL } from 'ufo'
+import { resolvePluginAssetUrl } from '~/utils/pluginAssetUrl'
 
 const route = useRoute()
 const { data: plugin } = useNuxtData(`plugin-${route.params?.slug}`)
@@ -33,16 +33,7 @@ const props = defineProps({
     type: [Array, String],
   },
 })
-const src = computed(() => {
-  if (hasProtocol(props.src) || !plugin.value?.repo) return props.src
-  const repo = plugin.value.repo.split('#')[0]
-  return joinURL(
-    'https://raw.githubusercontent.com/',
-    repo,
-    plugin.value.stats.defaultBranch,
-    props.src,
-  )
-})
+const src = computed(() => resolvePluginAssetUrl(props.src, plugin.value))
 </script>
 
 <template>
